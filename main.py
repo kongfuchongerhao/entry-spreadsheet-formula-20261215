@@ -49,13 +49,22 @@ def build_entry() -> str:
 
 
 def validate(entry: str) -> int:
-    """Return the character count, raising if outside the window."""
+    """Return the character count, raising if outside the window.
+
+    Beyond length, guard the four parts the bounty asks for: the
+    formula, the example table, the when-to-use line and the error
+    checklist must all still be present before anything is written.
+    """
     size = len(entry)
     if not entry.strip() or size < MIN_CHARS or size > MAX_CHARS:
         raise ValueError(
             "entry length %d is outside %d-%d characters"
             % (size, MIN_CHARS, MAX_CHARS)
         )
+    required = ("=QUERY(FILTER(", "Example (today", "Use Monday", "Checklist:")
+    missing = [marker for marker in required if marker not in entry]
+    if missing:
+        raise ValueError("entry is missing required parts: %r" % (missing,))
     return size
 
 
